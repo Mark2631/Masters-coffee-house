@@ -158,8 +158,9 @@
 
   function openWhatsApp(message) {
     const url = makeWhatsAppUrl(message);
-    const opened = window.open(url, "_blank", "noopener,noreferrer");
-    if (!opened) window.location.href = url;
+    const opened = window.open(url, "_blank");
+    if (opened) opened.opener = null;
+    else window.location.href = url;
   }
 
   function localDateString(date = new Date()) {
