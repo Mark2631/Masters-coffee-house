@@ -7,7 +7,7 @@ import { useStore } from "@/components/store-provider";
 import { buildProductOrderMessage, whatsappUrl } from "@/lib/whatsapp";
 
 type PaymentMethod = "mpesa-demo" | "pay-at-cafe";
-type CheckoutResult = { reference: string; status: string; message: string; actualPaymentProcessed: false };
+type CheckoutResult = { reference: string; status: string; message: string; actualPaymentProcessed: false; amount: number };
 
 export function CheckoutFlow() {
   const { lines, hydrated, setQuantity, removeItem, clearCart } = useStore();
@@ -49,7 +49,7 @@ export function CheckoutFlow() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           method: payment,
-          amount: total,
+          lines: cartLines.map(({ product, quantity }) => ({ productId: product.id, quantity })),
           phone: payment === "mpesa-demo" ? paymentPhone : phone,
           customerName: name,
           fulfilment
@@ -74,7 +74,10 @@ export function CheckoutFlow() {
       fulfilment,
       location: fulfilment === "Delivery" ? location : undefined,
       notes,
-      reference: result.reference
+      reference: result.reference,
+      deliveryFee,
+      total: result.amount,
+      paymentMethod: payment === "mpesa-demo" ? "Simulated M-Pesa" : "Pay at café"
     });
     return (
       <section className="checkout-success">
@@ -86,7 +89,7 @@ export function CheckoutFlow() {
           <div><span>Reference</span><strong>{result.reference}</strong></div>
           <div><span>Payment method</span><strong>{payment === "mpesa-demo" ? "Simulated M-Pesa" : "Pay at café"}</strong></div>
           <div><span>Fulfilment</span><strong>{fulfilment}</strong></div>
-          <div><span>Demo total</span><strong>{formatKES(total)}</strong></div>
+          <div><span>Demo total</span><strong>{formatKES(result.amount)}</strong></div>
         </div>
         <a className="button button-primary success-whatsapp" href={whatsappUrl(message)} target="_blank" rel="noreferrer">Send order to Master's on WhatsApp ↗</a>
         <p className="payment-disclaimer">This was a demonstration only. No STK push, M-Pesa transaction, payment collection or reservation has taken place. The café must confirm the real order and total.</p>
