@@ -38,8 +38,8 @@ function MenuCard({ product }: { product: Product }) {
   );
 }
 
-export function MenuBrowser({ compact = false }: { compact?: boolean }) {
-  const [category, setCategory] = useState<MenuCategory | "All">("All");
+export function MenuBrowser({ compact = false, initialCategory = "All" }: { compact?: boolean; initialCategory?: MenuCategory | "All" }) {
+  const [category, setCategory] = useState<MenuCategory | "All">(initialCategory);
   const [search, setSearch] = useState("");
   const visibleProducts = useMemo(() => {
     const searchTerm = search.trim().toLowerCase();
