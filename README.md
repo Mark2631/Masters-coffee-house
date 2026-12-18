@@ -24,13 +24,14 @@ The codebase uses the current stable Next.js 16.5.3 and React 19.3.1 versions as
 - WhatsApp handoff for the completed order.
 - Dedicated cake and event enquiry flow.
 - Locations directory and dynamic branch page using the branch slug.
-- Responsive mobile navigation and clear call-to-action paths.
+- Responsive mobile navigation and a persistent mobile Call / WhatsApp / Bag action bar.
+- Category deep links, SEO metadata, Bakery structured data, robots.txt and sitemap.xml.
 
 ## Data and multi-branch model
 
 Branch data is in lib/data.ts. Each branch has a stable id and slug, display name, address, phone, email, status, map URL, opening-hours note and supported services.
 
-Menu products and categories are also typed in lib/data.ts. Checkout resolves cart lines against the catalogue rather than trusting client-provided prices.
+Menu products and categories are also typed in lib/data.ts. Checkout sends product IDs and quantities; the demo API re-resolves catalogue prices and calculates the subtotal and delivery fee server-side rather than trusting a browser-supplied total.
 
 Only the Meru branch is seeded as a real location. Other locations must be confirmed by the business before being added. New branches can be introduced as new Branch records, with their own contact information and service settings. Future growth can move the data layer to Supabase or another database without changing the route model.
 
