@@ -1,11 +1,17 @@
 import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
+import { deliveryFeeDemo, products } from "@/lib/data";
 
 export const runtime = "nodejs";
 
+type DemoPaymentLine = {
+  productId?: string;
+  quantity?: number;
+};
+
 type DemoPaymentRequest = {
   method?: string;
-  amount?: number;
+  lines?: DemoPaymentLine[];
   phone?: string;
   customerName?: string;
   fulfilment?: string;
@@ -19,11 +25,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid checkout request." }, { status: 400 });
   }
 
-  const amount = Number(payload.amount);
-  if (!Number.isFinite(amount) || amount <= 0 || amount > 100000) {
-    return NextResponse.json({ error: "Enter a valid demo order total." }, { status: 400 });
-  }
-
   if (!["mpesa-demo", "pay-at-cafe"].includes(String(payload.method))) {
     return NextResponse.json({ error: "Choose an available demo payment method." }, { status: 400 });
   }
@@ -32,8 +33,39 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Enter the customer's name." }, { status: 400 });
   }
 
-  if (payload.method === "mpesa-demo" && !/^(?:\+?254|0)\d{9}$/.test(String(payload.phone || "").replace(/[\s-]/g, ""))) {
-    return NextResponse.json({ error: "Enter a valid Kenyan phone number for the simulation." }, { status: 400 });
+  const cleanPhone = String(payload.phone || "").replace(/[\s-]/g, "");
+  if (!/^(?:\+?254|0)\d{9}$/.test(cleanPhone)) {
+    return NextResponse.json({ error: "Enter a valid Kenyan phone number." }, { status: 400 });
+  }
+
+  if (!Array.isArray(payload.lines) || payload.lines.length < 1 || payload.lines.length > 30) {
+    return NextResponse.json({ error: "Your basket is empty or contains too many different items." }, { status: 400 });
+  }
+
+  const orderLines: Array<{ productId: string; quantity: number }> = [];
+  const seen = new Set<string>();
+  let subtotal = 0;
+
+  for (const line of payload.lines) {
+    const productId = String(line?.productId || "");
+    const quantity = Number(line?.quantity);
+    const product = products.find((item) => item.id === productId);
+
+    if (!product || !Number.isInteger(quantity) || quantity < 1 || quantity > 30 || seen.has(productId)) {
+      return NextResponse.json({ error: "One or more basket items are invalid. Please review your order." }, { status: 400 });
+    }
+
+    seen.add(productId);
+    orderLines.push({ productId, quantity });
+    subtotal += product.price * quantity;
+  }
+
+  const fulfilment = payload.fulfilment === "Delivery" ? "Delivery" : "Pickup";
+  const deliveryFee = fulfilment === "Delivery" ? deliveryFeeDemo : 0;
+  const amount = subtotal + deliveryFee;
+
+  if (!Number.isFinite(amount) || amount <= 0 || amount > 100000) {
+    return NextResponse.json({ error: "The demo order total is outside the supported range." }, { status: 400 });
   }
 
   const reference = "MST-DEMO-" + randomBytes(3).toString("hex").toUpperCase();
@@ -47,6 +79,9 @@ export async function POST(request: Request) {
     message: methodMessage,
     actualPaymentProcessed: false,
     amount,
-    fulfilment: payload.fulfilment === "Delivery" ? "Delivery" : "Pickup"
+    subtotal,
+    deliveryFee,
+    fulfilment,
+    orderLines
   }, { status: 200, headers: { "Cache-Control": "no-store" } });
 }
