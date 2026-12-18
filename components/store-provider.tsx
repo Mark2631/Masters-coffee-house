@@ -36,7 +36,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         }
       }
     } catch {
-      localStorage.removeItem(STORAGE_KEY);
+      try { localStorage.removeItem(STORAGE_KEY); } catch { /* Storage may be blocked. */ }
     } finally {
       setHydrated(true);
     }
