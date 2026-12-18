@@ -106,7 +106,7 @@ export const featuredProducts = products.filter((product) => product.featured);
 
 export const reviewHighlights = [
   { number: "4.7/5", label: "Tripadvisor", detail: "30 reviews", href: business.tripadvisor },
-  { number: "4.4/5", label: "Google listing", detail: "225 reviews", href: activeBranch.mapsUrl },
+  { number: "4.3/5", label: "Google listing", detail: "215 reviews", href: activeBranch.mapsUrl },
   { number: "01", label: "Bakery ranking", detail: "Tripadvisor · Meru Town", href: business.tripadvisor }
 ];
 
