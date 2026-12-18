@@ -9,10 +9,21 @@ export function whatsappUrl(message: string) {
 
 export function buildProductOrderMessage(
   lines: Array<{ product: Product; quantity: number }>,
-  details: { name: string; phone: string; fulfilment: string; location?: string; notes?: string; reference?: string }
+  details: {
+    name: string;
+    phone: string;
+    fulfilment: string;
+    location?: string;
+    notes?: string;
+    reference?: string;
+    deliveryFee?: number;
+    total?: number;
+    paymentMethod?: string;
+  }
 ) {
+  const subtotal = lines.reduce((sum, line) => sum + line.product.price * line.quantity, 0);
   const itemLines = lines.map(({ product, quantity }) =>
-    "- " + product.name + " x " + quantity + " — " + "KES " + (product.price * quantity).toLocaleString("en-KE")
+    "- " + product.name + " x " + quantity + " — KES " + (product.price * quantity).toLocaleString("en-KE")
   );
   return [
     "Hello " + business.shortName + ", I'd like to place an order.",
@@ -26,7 +37,10 @@ export function buildProductOrderMessage(
     "Order:",
     ...itemLines,
     "",
-    "Demo basket total (to be confirmed by the café): " + "KES " + lines.reduce((sum, line) => sum + line.product.price * line.quantity, 0).toLocaleString("en-KE"),
+    "Demo subtotal: KES " + subtotal.toLocaleString("en-KE"),
+    details.deliveryFee ? "Demo delivery fee: KES " + details.deliveryFee.toLocaleString("en-KE") : "",
+    details.total ? "Demo total (to be confirmed by the café): KES " + details.total.toLocaleString("en-KE") : "",
+    details.paymentMethod ? "Payment preference: " + details.paymentMethod : "",
     details.notes ? "Notes: " + details.notes : "",
     details.reference ? "Demo checkout reference: " + details.reference : "",
     "",
